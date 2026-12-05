@@ -1,0 +1,54 @@
+.payment-scan-trigger{padding:0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;transition:color .18s ease,text-shadow .18s ease}
+.payment-scan-trigger:hover,.payment-scan-trigger:focus-visible{color:#52d9b8;text-shadow:0 0 14px #52d9b84d;outline:none}
+.payment-scan-trigger:focus-visible{border-radius:3px;box-shadow:0 0 0 3px #52d9b833}
+.payment-scan-dialog{width:min(540px,calc(100vw - 32px));max-width:540px;max-height:calc(100dvh - 32px);padding:0;border:1px solid #73e6d34d;border-radius:20px;overflow:auto;background:transparent;color:#edf8ff;box-shadow:0 32px 100px #08172799}
+.payment-scan-dialog::backdrop{background:#071321a6;backdrop-filter:blur(8px)}
+.payment-scan-dialog[open]{animation:scan-dialog-in .24s ease-out both}
+.payment-scan-window{position:relative;isolation:isolate;overflow:hidden;padding:22px;background:radial-gradient(ellipse at 50% 32%,#174b5be8 0,#102c40e8 38%,#101d30ed 78%);border-radius:inherit;backdrop-filter:blur(20px) saturate(145%)}
+.payment-scan-window:before{position:absolute;z-index:-1;inset:0;background:linear-gradient(130deg,#ffffff0b,transparent 42%,#52d9b80a);content:""}
+.scan-topline,.scan-progress-copy,.scan-results-heading,.scan-results-list li,.scan-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scan-system,.scan-eyebrow{color:#78dccb;font-size:9px;font-weight:700;letter-spacing:1.55px}
+.scan-system{display:flex;align-items:center;gap:8px}
+.scan-system i{width:7px;height:7px;border-radius:50%;background:#57e7c1;box-shadow:0 0 12px #57e7c1;animation:scan-pulse 1.3s ease-in-out infinite}
+.scan-close{width:30px;height:30px;border:1px solid #d5f8ff24;border-radius:9px;background:#ffffff0b;color:#b5cbd6;font-size:20px;line-height:1;cursor:pointer;transition:background .18s ease,color .18s ease}
+.scan-close:hover{background:#ffffff1a;color:white}
+.scan-heading{margin-top:13px}
+.scan-heading h2{margin:8px 0 5px;color:#f4fbff;font:700 22px/1.2 Manrope,sans-serif;letter-spacing:-.5px}
+.scan-heading p{margin:0;color:#9eb5c3;font-size:11px}
+.scan-visual{position:relative;display:grid;place-items:center;height:142px;margin:6px 0 3px;overflow:hidden}
+.scan-radar{position:relative;display:grid;place-items:center;width:92px;height:92px;border:1px solid #61e6d05c;border-radius:50%;background:radial-gradient(circle,#68e5d014 0 35%,transparent 36%);box-shadow:0 0 35px #43dbc51c,inset 0 0 24px #43dbc514}
+.scan-radar:before,.scan-radar:after{position:absolute;border:1px solid #61e6d03d;border-radius:50%;content:""}
+.scan-radar:before{inset:12px}.scan-radar:after{inset:26px}
+.scan-radar>i{z-index:1;color:#83f3db;font-size:25px;font-style:normal;text-shadow:0 0 15px #83f3db}
+.scan-radar-sweep{position:absolute;top:50%;left:50%;width:43px;height:1px;transform-origin:left center;background:linear-gradient(90deg,#74f5d6,transparent);animation:scan-sweep 1.8s linear infinite}
+.scan-signal{position:absolute;width:5px;height:5px;border-radius:50%;background:#9df6e3;box-shadow:0 0 12px #72f1d8;animation:scan-pulse 1.5s ease-in-out infinite}
+.scan-signal--one{top:29%;left:30%}.scan-signal--two{right:28%;bottom:27%;animation-delay:.45s}
+.scan-coordinates{position:absolute;bottom:2px;color:#7e9aaa;font-size:7px;letter-spacing:1.2px}
+.scan-coordinates b{padding:0 4px;color:#55dfc2}
+.scan-progress{padding:12px 13px;border:1px solid #8ce9dc1f;border-radius:11px;background:#ffffff08}
+.scan-progress-copy{margin-bottom:9px;color:#98b1c0;font-size:9px}
+.scan-progress-copy span:first-child{color:#83f1d7;font:700 15px Manrope}
+.scan-track{height:5px;overflow:hidden;border-radius:8px;background:#ffffff14}
+.scan-track i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#27c9bb,#a0f4dc);box-shadow:0 0 13px #4be6cc;transition:width .08s linear}
+.scan-results{margin-top:15px;animation:scan-results-in .35s ease-out both}
+.scan-results-heading{align-items:flex-end;margin-bottom:9px}
+.scan-results-heading h3{margin:5px 0 0;color:#f4fbff;font:600 14px Manrope}
+.scan-count{display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border:1px solid #62e2cb44;border-radius:9px;background:#57dfc214;color:#92f0d9;font:700 12px Manrope}
+.scan-results-list{display:grid;gap:7px;max-height:190px;margin:0;padding:0 3px 0 0;overflow:auto;list-style:none}
+.scan-results-list li{justify-content:flex-start;min-height:44px;padding:7px 10px;border:1px solid #d7f4ff12;border-radius:10px;background:#ffffff08}
+.scan-home-icon{display:grid;flex:0 0 29px;place-items:center;width:29px;height:29px;border-radius:8px;background:#55dfc214;color:#83efda;font-size:15px}
+.scan-home-copy{display:grid;flex:1;gap:3px}.scan-home-copy strong{color:#edf8ff;font-size:11px}.scan-home-copy small{color:#89a2b1;font-size:9px}
+.scan-unpaid-tag{padding:5px 8px;border:1px solid #ffbc7b2b;border-radius:20px;background:#ffbc7b12;color:#ffd2a6;font-size:8px;font-weight:600}
+.scan-all-paid{display:flex;align-items:center;gap:10px;margin:0;padding:14px;border:1px solid #67e2c72b;border-radius:10px;background:#4ed9bc0c;color:#c5e8e3;font-size:11px;line-height:1.5}
+.scan-all-paid span{display:grid;flex:0 0 25px;place-items:center;width:25px;height:25px;border-radius:50%;background:#57dfc21b;color:#87f0d9}
+.scan-footer{margin-top:15px;padding-top:13px;border-top:1px solid #ffffff12}
+.scan-footer>span{color:#7893a3;font-size:8px;line-height:1.4}
+.scan-footer button{padding:8px 13px;border:1px solid #63dfca45;border-radius:8px;background:#4ce0c514;color:#9bf0dd;font-size:9px;font-weight:700;cursor:pointer;transition:background .18s ease}
+.scan-footer button:hover{background:#4ce0c52b}
+.scan-results[hidden],.scan-visual[hidden]{display:none}
+@keyframes scan-dialog-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes scan-results-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scan-sweep{to{transform:rotate(360deg)}}
+@keyframes scan-pulse{50%{opacity:.38;transform:scale(.75)}}
+@media(max-width:520px){.payment-scan-window{padding:18px}.scan-heading h2{font-size:20px}.scan-visual{height:124px}}
+@media(prefers-reduced-motion:reduce){.payment-scan-dialog[open],.scan-results,.scan-system i,.scan-radar-sweep,.scan-signal{animation:none}}

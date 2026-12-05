@@ -1,0 +1,67 @@
+{% extends 'members/base.html' %}
+{% block title %}Caisse{% endblock %}
+{% block content %}
+<section class="member-card-grid" aria-label="Informations de la résidence">
+  <a class="member-card member-card--expenses" href="{{ url_for('members.expenses') }}">
+    <span class="member-card-icon" aria-hidden="true">↗</span>
+    <span class="member-card-content"><strong>Les dépenses</strong><small>Consulter les frais communs, leurs dates et leurs montants.</small><span class="member-card-meta">{{ expense_count }} dépense(s) enregistrée(s)</span></span>
+    <span class="member-card-arrow" aria-hidden="true">→</span>
+  </a>
+  <a class="member-card member-card--subscriptions" href="{{ url_for('members.subscriptions') }}">
+    <span class="member-card-icon" aria-hidden="true">＋</span>
+    <span class="member-card-content"><strong>Cotisations</strong><small>Parcourir les paiements reçus par appartement et par période.</small><span class="member-card-meta">{{ subscription_count }} cotisation(s) enregistrée(s)</span></span>
+    <span class="member-card-arrow" aria-hidden="true">→</span>
+  </a>
+</section>
+<section class="member-finance-summary" aria-label="Solde de caisse pour {{ year }}">
+  <div class="member-finance-intro">
+    <span class="member-finance-icon" aria-hidden="true">✳</span>
+    <div><strong>Solde de caisse</strong><small>Report automatique · {{ year }}</small></div>
+  </div>
+  <div class="member-finance-stat member-finance-stat--available">
+    <span>FONDS DISPONIBLES</span>
+    <strong>{{ finance.available_balance_cents|money }} <small>DA</small></strong>
+    <small class="member-finance-note">{{ finance.opening_balance_cents|money }} DA reportés + {{ finance.year_total|money }} DA de recettes</small>
+  </div>
+  <div class="member-finance-equation">
+    <span class="member-finance-operator member-finance-operator--expense" aria-hidden="true">−</span>
+    <div class="member-finance-stat member-finance-stat--expenses">
+      <span>DÉPENSES · {{ year }}</span>
+      <strong>{{ finance.year_expenses|money }} <small>DA</small></strong>
+    </div>
+    <span class="member-finance-operator" aria-hidden="true">=</span>
+    <div class="member-finance-stat member-finance-stat--closing">
+      <span>SOLDE DISPONIBLE</span>
+      <strong>{{ finance.closing_balance_cents|money }} <small>DA</small></strong>
+    </div>
+  </div>
+</section>
+<div class="member-report-action">
+  <a class="member-pdf-button" href="{{ url_for('members.annual_report') }}">
+    <span class="member-pdf-icon" aria-hidden="true">▤</span>
+    <span class="member-pdf-copy"><strong>Générer le PDF</strong><small>Cotisations, dépenses et solde de l’année en cours</small></span>
+    <span class="member-pdf-arrow" aria-hidden="true">↗</span>
+  </a>
+</div>
+<dialog class="member-pdf-dialog" id="member-pdf-dialog" aria-labelledby="member-pdf-progress-title">
+  <section class="member-pdf-progress-card">
+    <button class="member-pdf-progress-close" type="button" data-pdf-progress-close aria-label="Fermer">×</button>
+    <div class="member-pdf-visual" aria-hidden="true">
+      <span class="member-pdf-orbit member-pdf-orbit--outer"></span>
+      <span class="member-pdf-orbit member-pdf-orbit--inner"></span>
+      <span class="member-pdf-core">✦</span>
+    </div>
+    <span class="member-pdf-kicker">SYNCHRONISATION SÉCURISÉE</span>
+    <h2 id="member-pdf-progress-title">Préparation de votre rapport</h2>
+    <p class="member-pdf-progress-message" data-pdf-progress-message aria-live="polite">Récupération des données depuis le serveur de Farouk Ghezali...</p>
+    <div class="member-pdf-progress-track" role="progressbar" aria-label="Récupération du PDF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-pdf-progress>
+      <span data-pdf-progress-fill></span>
+    </div>
+    <div class="member-pdf-progress-meta">
+      <strong data-pdf-progress-percent>0%</strong>
+      <span>Rapport annuel · Caisse</span>
+    </div>
+  </section>
+</dialog>
+<p class="member-readonly-note"><span aria-hidden="true">◉</span> Cet espace permet uniquement de consulter les informations.</p>
+{% endblock %}

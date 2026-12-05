@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff9f5">
+  <meta name="description" content="Consultation publique des dépenses et cotisations de la Résidence 512.">
+  <title>{% block title %}Espace membres{% endblock %} · Résidence 512</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='members.css') }}">
+</head>
+<body class="member-body">
+  <div class="member-shell">
+    <header class="member-header">
+      <div class="member-brand"><span class="member-brand-mark">512</span><span><strong>Résidence 512</strong><small>Espace membres · Consultation</small></span></div>
+      <nav class="member-nav" aria-label="Navigation de l’espace membres">
+        <a href="{{ url_for('members.hub') }}" {% if request.endpoint == 'members.hub' %}aria-current="page"{% endif %}>Caisse</a>
+        <a href="{{ url_for('members.expenses') }}" {% if request.endpoint == 'members.expenses' %}aria-current="page"{% endif %}>Les dépenses</a>
+        <a href="{{ url_for('members.subscriptions') }}" {% if request.endpoint == 'members.subscriptions' %}aria-current="page"{% endif %}>Cotisations</a>
+      </nav>
+    </header>
+    <main class="member-main">{% block content %}{% endblock %}</main>
+    <footer class="member-footer">Résidence 512 <span>·</span> Informations en consultation</footer>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

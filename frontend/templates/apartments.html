@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Appartements{% endblock %}
+{% block section %}Appartements{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{{ url_for('static',filename='bulk-payments.css') }}">{% endblock %}
+{% block content %}
+{% set can_manage_subscriptions = current_user.permission_level in ['write', 'full'] %}
+{% set can_delete_subscriptions = current_user.permission_level == 'full' %}
+<section class="page-heading compact">
+  <form class="period-picker" method="get">
+    <label>ÉTAT DES PAIEMENTS AU</label>
+    <div class="picker-row">
+      <select name="month" aria-label="Mois">
+        <option value="0" {% if month == 0 %}selected{% endif %}>Tous les mois</option>
+        {% for i, name in enumerate(months, 1) %}
+        <option value="{{ i }}" {% if i == month %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      <select name="year" aria-label="Année">
+        {% for y in range(year - 3, year + 2) %}
+        <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+      <button aria-label="Appliquer">↗</button>
+    </div>
+  </form>
+</section>
+{% if can_manage_subscriptions and month == 0 %}
+<p class="bulk-period-note">Choisissez un mois précis pour saisir ou supprimer des cotisations groupées.</p>
+{% endif %}
+
+{% if can_manage_subscriptions %}
+<dialog class="bulk-payment-dialog" id="bulk-payment-dialog" aria-labelledby="bulk-payment-title">
+  <form class="bulk-payment-card" id="bulk-payment-form" method="post" action="{{ url_for('web.add_bulk_subscriptions') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="month" value="{{ month }}">
+    <input type="hidden" name="year" value="{{ year }}">
+    <div class="bulk-payment-heading">
+      <div>
+        <span class="bulk-payment-kicker">SAISIE RAPIDE</span>
+        <h2 id="bulk-payment-title">Paiement groupé</h2>
+        <p>Enregistrez le même montant pour plusieurs appartements.</p>
+      </div>
+      <button class="bulk-dialog-close" type="button" data-bulk-close aria-label="Fermer">×</button>
+    </div>
+    <div class="bulk-payment-period">
+      <span>Période sélectionnée</span>
+      <strong>{% if month %}{{ months[month - 1] }}{% else %}Mois à choisir{% endif %} {{ year }}</strong>
+    </div>
+    <div class="bulk-payment-fields">
+      <label class="bulk-payment-field">Montant par appartement <span class="input-unit">DA</span>
+        <input type="number" name="amount" min="0.01" step="0.01" placeholder="Ex. 1500" required>
+      </label>
+      <label class="bulk-payment-field">Date de paiement
+        <input type="date" name="paid_on" value="{{ today }}" required>
+      </label>
+    </div>
+    <div class="bulk-payment-actions">
+      <div class="bulk-selection-tools">
+        <div>
+          <button class="bulk-selection-button" type="button" data-select-all>Tout sélectionner (impayés)</button>
+          <button class="bulk-selection-button" type="button" data-clear-selection>Effacer la sélection</button>
+        </div>
+        <output data-selection-count aria-live="polite">0 appartement sélectionné</output>
+      </div>
+      <button class="bulk-submit" type="submit" data-bulk-submit {% if month == 0 %}disabled{% endif %}>
+        Enregistrer les paiements <span aria-hidden="true">→</span>
+      </button>
+    </div>
+    {% if month == 0 %}
+    <p class="bulk-payment-note bulk-payment-note--warning">Choisissez un mois précis dans le filtre ci-dessus pour activer la saisie groupée.</p>
+    {% else %}
+    <p class="bulk-payment-note">Les appartements déjà réglés pour cette période ne peuvent pas être sélectionnés.</p>
+    {% endif %}
+  </form>
+</dialog>
+{% endif %}
+
+{% if can_delete_subscriptions and month != 0 %}
+<dialog class="bulk-payment-dialog bulk-delete-dialog" id="bulk-delete-dialog" aria-labelledby="bulk-delete-title">
+  <form class="bulk-payment-card" id="bulk-delete-form" method="post" action="{{ url_for('web.delete_bulk_subscriptions') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="month" value="{{ month }}">
+    <input type="hidden" name="year" value="{{ year }}">
+    <div class="bulk-payment-heading">
+      <div>
+        <span class="bulk-payment-kicker bulk-delete-kicker">GESTION DES COTISATIONS</span>
+        <h2 id="bulk-delete-title">Suppression groupée</h2>
+        <p>Supprimez uniquement les paiements sélectionnés pour cette période.</p>
+      </div>
+      <button class="bulk-dialog-close" type="button" data-delete-close aria-label="Fermer">×</button>
+    </div>
+    <div class="bulk-payment-period">
+      <span>Période concernée</span>
+      <strong>{{ months[month - 1] }} {{ year }}</strong>
+    </div>
+    <div class="bulk-payment-actions">
+      <div class="bulk-selection-tools">
+        <div>
+          <button class="bulk-selection-button" type="button" data-delete-select-all>Tout sélectionner (réglés)</button>
+          <button class="bulk-selection-button" type="button" data-delete-clear-selection>Effacer la sélection</button>
+        </div>
+        <output data-delete-selection-count aria-live="polite">0 appartement sélectionné</output>
+      </div>
+      <button class="bulk-submit bulk-delete-submit" type="submit" data-delete-submit disabled>
+        Supprimer les paiements sélectionnés <span aria-hidden="true">→</span>
+      </button>
+    </div>
+    <p class="bulk-payment-note bulk-payment-note--danger">Cette action est définitive et ne concerne que le mois affiché.</p>
+  </form>
+</dialog>
+{% endif %}
+
+<div class="floor-list">
+  {% for floor in floors %}
+  <section class="floor-card">
+    <button class="floor-head" type="button" aria-expanded="true">
+      <span class="floor-index">{{ '%02d'|format(floor.sort_order) }}</span>
+      <span class="floor-title"><strong>{{ floor.name }}</strong><small>{{ floor.label }}</small></span>
+      <span class="floor-progress">
+        <span><strong>{{ floor.paid_count }}</strong> / {{ floor.apartment_count }} réglés</span>
+        <span class="progress-track"><i style="width:{{ (floor.paid_count / floor.apartment_count * 100)|round }}%"></i></span>
+      </span>
+      <span class="floor-chevron">⌄</span>
+    </button>
+    {% if can_manage_subscriptions and month != 0 %}
+    <div class="floor-selection-row">
+      <button class="floor-action floor-action--payment" type="button" data-floor-payment-select="{{ floor.sort_order }}"
+              aria-label="Sélectionner les impayés de cet étage pour paiement"
+              title="Sélectionner les impayés de cet étage">+</button>
+      {% if can_delete_subscriptions %}
+      <button class="floor-action floor-action--delete" type="button" data-floor-delete-select="{{ floor.sort_order }}"
+              aria-label="Sélectionner les cotisations réglées de cet étage pour suppression"
+              title="Sélectionner les cotisations réglées de cet étage">−</button>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="floor-apartments">
+      {% for apt in floor.apartments %}
+      <div class="floor-home-wrap">
+        {% if can_manage_subscriptions %}
+        <label class="apartment-select-label">
+          {% if not apt.paid %}
+          <input type="checkbox" name="apartment_ids" value="{{ apt.id }}" form="bulk-payment-form"
+                 data-apartment-select data-floor="{{ floor.sort_order }}"
+                 aria-label="Sélectionner {{ apt.number }}" {% if month == 0 %}disabled{% endif %}>
+          {% elif can_delete_subscriptions and month != 0 %}
+          <input type="checkbox" name="delete_apartment_ids" value="{{ apt.id }}" form="bulk-delete-form"
+                 data-delete-apartment-select data-floor="{{ floor.sort_order }}"
+                 aria-label="Sélectionner {{ apt.number }} pour suppression">
+          {% else %}
+          <input type="checkbox" aria-label="Sélectionner {{ apt.number }}" disabled>
+          {% endif %}
+        </label>
+        {% endif %}
+        <a class="floor-home {% if apt.paid %}paid{% endif %}"
+           href="{{ url_for('web.apartment_detail', apartment_id=apt.id, month=month, year=year) }}">
+          <span class="home-number">{{ apt.number }}</span>
+          <span class="home-state"><i></i> {% if apt.paid %}Réglé{% else %}À régler{% endif %}</span>
+          <span class="home-arrow">↗</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+﻿{% extends 'base.html' %}{% block title %}Tableau de bord{% endblock %}{% block section %}Tableau de bord{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{{ url_for('static',filename='payment-scan.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='annual-balance.css') }}">{% endblock %}
+{% block content %}
+{% set unpaid_apartments = apartments|selectattr('amount_cents', 'equalto', none)|list %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-date">· {{ 'Tous les mois' if month==0 else months[month-1] }} {{ year }}</span></div>
+    <h1>512 Block N⁰10</h1>
+  </div>
+  <form class="period-picker" method="get">
+    <label for="month">PÉRIODE D’AFFICHAGE</label>
+    <div class="picker-row">
+      <select id="month" name="month" aria-label="Mois">
+        <option value="0" {% if month==0 %}selected{% endif %}>Tous les mois</option>
+        {% for i,m in enumerate(months,1) %}<option value="{{ i }}" {% if i==month %}selected{% endif %}>{{ m }}</option>{% endfor %}
+      </select>
+      <select name="year" aria-label="Année">{% for y in range(year-3,year+2) %}<option {% if y==year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+      <button aria-label="Appliquer la période">↗</button>
+    </div>
+  </form>
+</section>
+<section class="metric-grid">
+  <article class="metric-card hero-metric">
+    <div class="metric-top"><span class="metric-label">{{ 'RECETTES CUMULÉES' if month==0 else 'RECETTES DU MOIS' }}</span><span class="metric-symbol mint">↗</span></div>
+    <div class="metric-value">{{ month_total|money }} <small>DA</small></div>
+    <div class="metric-foot"><span class="signal-pill">{{ paid }} / {{ apartment_count }} réglés</span><span class="metric-note">{{ 'Tous les mois · ' if month==0 else months[month-1]+' · ' }}{{ year }}</span></div>
+    <div class="metric-orbit"></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">RECETTES ANNUELLES</span><span class="metric-symbol blue">▥</span></div>
+    <div class="metric-value">{{ year_total|money }} <small>DA</small></div>
+    <div class="metric-foot"><span class="tiny-bar"><i style="width:{{ ((paid/apartment_count*100) if apartment_count else 0)|round }}%"></i></span><span class="metric-note">Depuis janvier {{ year }}</span></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top">
+      <button class="metric-label payment-scan-trigger" type="button" aria-haspopup="dialog" aria-controls="payment-scan-dialog">ÉTAT DES PAIEMENTS</button>
+      <span class="metric-symbol amber">◎</span>
+    </div>
+    <div class="pay-status"><strong>{{ paid }}</strong><span>réglés</span><i></i><strong class="muted-number">{{ unpaid }}</strong><span>en attente</span></div>
+    <div class="metric-foot"><span class="metric-note">sur {{ apartment_count }} appartement(s)</span><a class="text-link" href="{{ url_for('web.apartments_page',month=month,year=year) }}">Voir les lots <b>→</b></a></div>
+  </article>
+</section>
+<section class="finance-strip"><div class="finance-intro"><span class="strip-icon">✳</span><div><strong>Solde de caisse</strong><small>Report automatique · {{ year }}</small></div></div><div class="finance-stat"><span>FONDS DISPONIBLES</span><strong>{{ available_balance_cents|money }} <small>DA</small></strong><small class="finance-report-note">{{ opening_balance_cents|money }} DA reportés + {{ year_total|money }} DA de recettes</small></div><div class="finance-minus">−</div><div class="finance-stat"><span>DÉPENSES · {{ year }}</span><strong class="expense-number">{{ year_expenses|money }} <small>DA</small></strong></div><div class="finance-equals">=</div><div class="finance-stat balance-stat"><span>SOLDE DISPONIBLE</span><strong>{{ closing_balance_cents|money }} <small>DA</small></strong></div><a href="{{ url_for('web.expenses_page',year=year) }}" class="strip-arrow" aria-label="Consulter les dépenses">↗</a></section>
+<section class="lower-grid"><article class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">ÉVOLUTION DES RECETTES</span><h2>Encaissements mensuels</h2></div><span class="chart-legend"><i></i>Abonnements <b>{{ year }}</b></span></div><div class="chart-area"><div class="chart-y"><span>12 k</span><span>8 k</span><span>4 k</span><span>0</span></div><div class="chart-bars">{% for total in chart_values %}<div class="bar-col"><div class="bar-track"><i style="height:{{ (total/(chart_values|max or 1)*76)|round|int }}%" title="{{ total|money }} DA"></i></div><span>{{ months[loop.index0][:3] }}</span></div>{% endfor %}</div></div></article>
+<article class="panel activity-panel"><div class="panel-heading"><div><span class="panel-kicker">DERNIERS MOUVEMENTS</span><h2>Abonnements reçus</h2></div><a class="text-link" href="{{ url_for('web.apartments_page') }}">Tous les lots <b>→</b></a></div>{% if recent %}<div class="activity-list">{% for item in recent %}<a class="activity-item" href="{{ url_for('web.apartment_detail',apartment_id=item.apartment_id) }}"><span class="activity-avatar">{{ item.number[-2:] }}</span><span class="activity-copy"><strong>{{ item.number }}</strong><small>{{ months[item.month-1] }} {{ item.year }} · {{ item.paid_on }}</small></span><span class="activity-amount">+{{ item.amount_cents|money }} <small>DA</small></span></a>{% endfor %}</div>{% else %}<div class="empty-mini"><span>◷</span><strong>Aucun mouvement enregistré</strong><small>Les paiements reçus apparaîtront ici.</small></div>{% endif %}</article></section>
+<section class="panel homes-panel"><div class="panel-heading"><div><span class="panel-kicker">SUIVI DES LOTS</span><h2>État des appartements</h2></div><a class="text-link" href="{{ url_for('web.apartments_page',month=month,year=year) }}">Voir les {{ apartment_count }} lots <b>→</b></a></div><div class="apt-grid">{% for apt in apartments %}<a class="apt-chip {% if apt.amount_cents %}paid{% endif %}" href="{{ url_for('web.apartment_detail',apartment_id=apt.id,month=month,year=year) }}"><span class="apt-status" aria-hidden="true"></span>{{ apt.number }}{% if month != 0 and apt.amount_cents is not none %}<span class="apt-payment-amount">{{ apt.amount_cents|money }} DA</span>{% endif %}</a>{% endfor %}</div><div class="legend-line"><span><i class="legend-paid"></i>Réglé sur la période sélectionnée</span><span><i class="legend-unpaid"></i>Paiement attendu</span></div></section>
+<dialog class="payment-scan-dialog" id="payment-scan-dialog" aria-labelledby="payment-scan-title" data-scan-count="{{ apartment_count }}">
+  <div class="payment-scan-window">
+    <div class="scan-topline">
+      <span class="scan-system"><i></i> SCAN SYSTÈME · R512</span>
+      <button class="scan-close" type="button" aria-label="Fermer la fenêtre" data-scan-close>×</button>
+    </div>
+    <header class="scan-heading">
+      <span class="scan-eyebrow">ÉTAT DES PAIEMENTS</span>
+      <h2 id="payment-scan-title">Analyse des règlements</h2>
+      <p>{{ 'Tous les mois' if month == 0 else months[month - 1] }} · {{ year }}</p>
+    </header>
+    <div class="scan-visual" data-scan-visual aria-hidden="true">
+      <div class="scan-radar"><span class="scan-radar-sweep"></span><i>⌖</i></div>
+      <span class="scan-signal scan-signal--one"></span>
+      <span class="scan-signal scan-signal--two"></span>
+      <span class="scan-coordinates">RÉSIDENCE 512 <b>·</b> DATA LINK ACTIVE</span>
+    </div>
+    <div class="scan-progress" role="progressbar" aria-label="Progression de l’analyse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-scan-progress>
+      <div class="scan-progress-copy"><span data-scan-percent>0%</span><span data-scan-status>Initialisation de l’analyse…</span></div>
+      <div class="scan-track"><i data-scan-fill></i></div>
+    </div>
+    <section class="scan-results" data-scan-results hidden aria-live="polite">
+      <div class="scan-results-heading">
+        <div><span class="scan-eyebrow">RAPPORT DE SCAN</span><h3>Appartements en attente</h3></div>
+        <span class="scan-count">{{ unpaid_apartments|length }}</span>
+      </div>
+      {% if unpaid_apartments %}
+      <ul class="scan-results-list">
+        {% for apartment in unpaid_apartments %}
+        <li><span class="scan-home-icon" aria-hidden="true">⌂</span><span class="scan-home-copy"><strong>{{ apartment.number }}</strong><small>{{ apartment.floor }}</small></span><span class="scan-unpaid-tag">À régler</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="scan-all-paid"><span aria-hidden="true">✓</span> Tous les appartements sont à jour pour cette période.</p>
+      {% endif %}
+    </section>
+    <footer class="scan-footer"><span>Résultats calculés à partir de la période sélectionnée</span><button type="button" data-scan-close>Fermer</button></footer>
+  </div>
+</dialog>
+{% endblock %}

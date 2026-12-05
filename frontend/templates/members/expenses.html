@@ -1,0 +1,19 @@
+{% extends 'members/base.html' %}
+{% block title %}Les dépenses{% endblock %}
+{% block content %}
+<section class="member-page-heading">
+  <div><h1>Les dépenses</h1><p>Historique détaillé des dépenses communes.</p></div>
+  <span class="member-total"><small>Total de la période</small><strong>{{ total|money }} <i>DA</i></strong></span>
+</section>
+<form class="member-filter" method="get" action="{{ url_for('members.expenses') }}">
+  <label>Mois<select name="month"><option value="0" {% if month == 0 %}selected{% endif %}>Tous les mois</option>{% for i, name in enumerate(months, 1) %}<option value="{{ i }}" {% if month == i %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  <div class="member-filter-field"><span>Année</span><output class="member-year" aria-label="Année en cours">{{ year }}</output></div>
+  <button type="submit">Afficher <span aria-hidden="true">→</span></button>
+</form>
+<section class="member-record-panel">
+  <div class="member-record-heading"><h2>Dépenses enregistrées</h2><span>{{ expenses|length }} résultat(s)</span></div>
+  {% if expenses %}<div class="member-record-list">
+    {% for expense in expenses %}<article class="member-record member-record--expense"><span class="member-record-icon" aria-hidden="true">↗</span><span class="member-record-copy"><strong>{{ expense.description }}</strong><small>{{ expense.spent_on }}</small></span><strong class="member-record-amount member-record-amount--expense">−{{ expense.amount_cents|money }} <small>DA</small></strong></article>{% endfor %}
+  </div>{% else %}<div class="member-empty"><span>◷</span><strong>Aucune dépense pour cette période</strong><small>Essayez un autre mois.</small></div>{% endif %}
+</section>
+{% endblock %}

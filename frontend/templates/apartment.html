@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}{{ apartment.number }}{% endblock %}
+{% block section %}<a href="{{ url_for('web.apartments_page') }}">Appartements</a> / {{ apartment.number }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('web.apartments_page', month=month, year=year) }}"><span aria-hidden="true">←</span> Retour aux appartements</a>
+<section class="detail-hero">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-line"></span>{{ apartment.floor }}</div>
+    <h1>{{ apartment.number }}</h1>
+    <p class="subhead">Historique des abonnements et saisie d’un paiement.</p>
+  </div>
+  <span class="detail-door" aria-hidden="true">⌂</span>
+</section>
+
+<div class="detail-grid">
+  <section class="panel payment-panel">
+    <div class="panel-heading"><div><h2>Enregistrer un abonnement</h2></div><span class="form-spark" aria-hidden="true">✳</span></div>
+    {% if current_user.permission_level in ['write', 'full'] %}
+    <form class="form-grid" method="post" action="{{ url_for('web.add_subscription') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="apartment_id" value="{{ apartment.id }}">
+      <label class="field wide">Mois d’abonnement<select name="month" required>{% for i, m in enumerate(months, 1) %}<option value="{{ i }}" {% if i == form_month %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+      <label class="field">Année<input type="number" name="year" min="2000" max="2200" value="{{ year }}" required></label>
+      <label class="field subscription-amount-field">Montant <span class="input-unit">DA</span><input type="number" name="amount" min="0.01" step="0.01" placeholder="Ex. 150,00" required></label>
+      <label class="field wide">Date de paiement<input type="date" name="paid_on" value="{{ today }}" required></label>
+      <button class="primary-button wide" type="submit">Enregistrer le paiement <span>→</span></button>
+    </form>
+    <div class="form-note"><span>ⓘ</span> Un seul paiement est autorisé par appartement et par mois.</div>
+    {% else %}
+    <div class="empty-mini"><span>◉</span><strong>Mode lecture seule</strong><small>Votre accès ne permet pas de saisir un paiement.</small></div>
+    {% endif %}
+  </section>
+
+  <section class="panel history-panel">
+    <div class="panel-heading"><div><span class="panel-kicker">REGISTRE</span><h2>Historique des paiements</h2></div><span class="history-count">{{ payments|length }} paiement(s)</span></div>
+    {% if payments %}
+    <div class="history-list">
+      {% for payment in payments %}
+      <article class="payment-history-card">
+        <div class="history-item">
+          <span class="history-check" aria-hidden="true">✓</span>
+          <span class="history-copy"><strong>{{ months[payment.month - 1] }} {{ payment.year }}</strong><small>Reçu le {{ payment.paid_on }}</small></span>
+          <strong class="history-amount">{{ payment.amount_cents|money }} <small>DA</small></strong>
+        </div>
+        {% if current_user.permission_level in ['write', 'full'] %}
+        <div class="history-actions">
+          {% if current_user.permission_level in ['write', 'full'] %}
+          <details class="record-edit">
+            <summary>Modifier</summary>
+            <form class="record-edit-form" method="post" action="{{ url_for('web.edit_subscription', subscription_id=payment.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="field">Mois<select name="month">{% for i, m in enumerate(months, 1) %}<option value="{{ i }}" {% if i == payment.month %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+              <label class="field">Année<input name="year" type="number" min="2000" max="2200" value="{{ payment.year }}"></label>
+              <label class="field">Montant (DA)<input name="amount" type="number" min="0.01" step="0.01" value="{{ '%.2f'|format(payment.amount_cents / 100) }}"></label>
+              <label class="field">Date<input name="paid_on" type="date" value="{{ payment.paid_on }}"></label>
+              <button class="secondary-button" type="submit">Enregistrer</button>
+            </form>
+          </details>
+          {% endif %}
+          {% if current_user.permission_level == 'full' %}
+          <form class="record-delete" method="post" action="{{ url_for('web.delete_subscription', subscription_id=payment.id) }}" onsubmit="return confirm('Supprimer cet abonnement ?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger-button" type="submit">Supprimer</button>
+          </form>
+          {% endif %}
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-mini"><span>◷</span><strong>Aucun abonnement enregistré</strong><small>Les paiements de ce lot apparaîtront ici.</small></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
